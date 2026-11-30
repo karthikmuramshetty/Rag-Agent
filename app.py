@@ -144,8 +144,9 @@ def clean_answer(text):
 
 
 def format_text(text):
-    """Convert bold markdown and linebreaks to HTML safely."""
+    """Convert bold markdown, currency symbols, and linebreaks to HTML safely."""
     safe = html.escape(text)
+    safe = safe.replace("$", "&#36;")
     safe = re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", safe)
     safe = safe.replace("\n", "<br>")
     return safe
