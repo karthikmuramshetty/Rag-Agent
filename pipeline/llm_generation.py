@@ -1,5 +1,6 @@
 import sys
 import os
+import time
 from dotenv import load_dotenv
 from google import genai
 
@@ -18,7 +19,7 @@ GEMINI_MODELS = config.GEMINI_MODELS
 
 def load_api_key():
     """Read the Gemini API key from the .env file."""
-    load_dotenv()
+    load_dotenv(override=True)
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         print("Error: GEMINI_API_KEY not found.")
@@ -29,15 +30,21 @@ def load_api_key():
 
 def call_gemini(prompt, api_key):
     """Send the augmented prompt to Gemini and return the answer text."""
+    if not api_key:
+        print("Error: No API key provided to call_gemini.")
+        return None
+
     client = genai.Client(api_key=api_key)
     for model_name in GEMINI_MODELS:
-        try:
-            response = client.models.generate_content(model=model_name, contents=prompt)
-            if response and response.text:
-                return response.text
-        except Exception as e:
-            print(f"Warning: {model_name} request failed ({type(e).__name__}). Trying fallback...")
-            continue
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(model=model_name, contents=prompt)
+                if response and response.text:
+                    return response.text
+            except Exception as e:
+                print(f"Notice: {model_name} attempt {attempt + 1} failed ({type(e).__name__}: {e})")
+                time.sleep(1)
+                continue
     return None
 
 

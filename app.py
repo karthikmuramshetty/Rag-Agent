@@ -88,8 +88,14 @@ st.markdown(
 @st.cache_resource
 def load_resources():
     """Load the embedding model and ChromaDB once, reused for all questions."""
-    load_dotenv()
-    # Check environment variable first (.env or cloud env), then Streamlit secrets
+    model = load_embedding_model()
+    collection = connect_database()
+    return model, collection
+
+
+def get_api_key():
+    """Get the latest API key dynamically from .env or st.secrets on every query."""
+    load_dotenv(override=True)
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         try:
@@ -97,10 +103,7 @@ def load_resources():
                 api_key = str(st.secrets["GEMINI_API_KEY"]).strip()
         except Exception:
             pass
-
-    model = load_embedding_model()
-    collection = connect_database()
-    return model, collection, api_key
+    return api_key
 
 
 def clean_answer(text):
@@ -183,7 +186,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-model, collection, api_key = load_resources()
+model, collection = load_resources()
+api_key = get_api_key()
 
 if not api_key or api_key == "your_api_key_here":
     st.error("⚠️ GEMINI_API_KEY is missing. Please add your real key to .env and restart.")
@@ -207,6 +211,7 @@ if query:
 
         # Run multi-agent pipeline
         with st.spinner("Typing..."):
+            api_key = get_api_key()
             result = run_agents(collection, model, api_key, clean_query)
 
         raw_answer = result.get("answer") or result.get("error", "No answer could be found.")

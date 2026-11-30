@@ -1,5 +1,10 @@
 # 🤖 Asterline AI Assistant — Multi-Agent RAG System
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://agenticrag07.streamlit.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/karthikmuramshetty/Rag-Agent)
+
+> 🌐 **Live Application URL:** [https://agenticrag07.streamlit.app/](https://agenticrag07.streamlit.app/)
+
 A modular, production-ready **Retrieval-Augmented Generation (RAG)** application built with a **Multi-Agent** architecture, local vector embeddings, and a clean **WhatsApp-style conversational interface**.
 
 ---
