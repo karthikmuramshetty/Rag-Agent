@@ -94,17 +94,24 @@ def load_resources():
 
 
 def get_api_key():
-    """Get the latest API key dynamically from .env or st.secrets on every query."""
-    load_dotenv(override=True)
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    """Get the latest API key dynamically from st.secrets or .env on every query."""
+    api_key = ""
+    # On Streamlit Cloud, st.secrets takes primary precedence
+    try:
+        if hasattr(st, "secrets") and "GEMINI_API_KEY" in st.secrets:
+            val = str(st.secrets["GEMINI_API_KEY"]).strip()
+            if val:
+                api_key = val
+    except Exception:
+        pass
+
+    # Fallback to local .env file
     if not api_key:
-        try:
-            if hasattr(st, "secrets") and "GEMINI_API_KEY" in st.secrets:
-                api_key = str(st.secrets["GEMINI_API_KEY"]).strip()
-        except Exception:
-            pass
+        load_dotenv(override=True)
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+
     if api_key:
-        api_key = api_key.strip("'").strip('"').strip()
+        api_key = api_key.strip("'\" \r\n\t")
     return api_key
 
 

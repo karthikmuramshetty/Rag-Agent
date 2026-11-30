@@ -33,7 +33,8 @@ def call_gemini(prompt, api_key):
     if not api_key:
         return None, "GEMINI_API_KEY is empty. Please set it in your .env or Streamlit Cloud Secrets."
 
-    api_key = api_key.strip().strip("'").strip('"')
+    api_key = api_key.strip("'\" \r\n\t")
+    key_diag = f"length={len(api_key)}, start='{api_key[:6]}...', end='...{api_key[-4:]}'"
     client = genai.Client(api_key=api_key)
     last_error = ""
 
@@ -50,7 +51,7 @@ def call_gemini(prompt, api_key):
                 time.sleep(1)
                 continue
 
-    return None, f"Gemini API error ({last_error})"
+    return None, f"Gemini API error [Key info: {key_diag}] ({last_error})"
 
 
 def display_answer(query, answer):
