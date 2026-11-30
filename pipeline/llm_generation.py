@@ -29,23 +29,28 @@ def load_api_key():
 
 
 def call_gemini(prompt, api_key):
-    """Send the augmented prompt to Gemini and return the answer text."""
+    """Send the augmented prompt to Gemini and return (answer_text, error_message)."""
     if not api_key:
-        print("Error: No API key provided to call_gemini.")
-        return None
+        return None, "GEMINI_API_KEY is empty. Please set it in your .env or Streamlit Cloud Secrets."
 
+    api_key = api_key.strip().strip("'").strip('"')
     client = genai.Client(api_key=api_key)
+    last_error = ""
+
     for model_name in GEMINI_MODELS:
         for attempt in range(2):
             try:
                 response = client.models.generate_content(model=model_name, contents=prompt)
                 if response and response.text:
-                    return response.text
+                    return response.text, None
             except Exception as e:
-                print(f"Notice: {model_name} attempt {attempt + 1} failed ({type(e).__name__}: {e})")
+                err_type = type(e).__name__
+                last_error = f"{err_type}: {e}"
+                print(f"Notice: {model_name} attempt {attempt + 1} failed ({err_type}: {e})")
                 time.sleep(1)
                 continue
-    return None
+
+    return None, f"Gemini API error ({last_error})"
 
 
 def display_answer(query, answer):
@@ -87,9 +92,13 @@ def main():
     prompt = build_prompt(query, build_context(results))
     print(f"Sending prompt to {GEMINI_MODELS[0]}...")
 
-    answer = call_gemini(prompt, api_key)
+    res = call_gemini(prompt, api_key)
+    answer = res[0] if isinstance(res, tuple) else res
     if answer:
         display_answer(query, answer)
+    else:
+        err = res[1] if isinstance(res, tuple) else "Unknown error"
+        print(f"Error: {err}")
 
 
 if __name__ == "__main__":

@@ -19,4 +19,4 @@ EXPECTED_DIMENSIONS = 384
 QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 
 # Gemini generation models (primary and fallback)
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-3.5-flash"]
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-1.5-flash"]

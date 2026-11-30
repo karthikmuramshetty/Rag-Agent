@@ -103,6 +103,8 @@ def get_api_key():
                 api_key = str(st.secrets["GEMINI_API_KEY"]).strip()
         except Exception:
             pass
+    if api_key:
+        api_key = api_key.strip("'").strip('"').strip()
     return api_key
 
 
@@ -214,8 +216,10 @@ if query:
             api_key = get_api_key()
             result = run_agents(collection, model, api_key, clean_query)
 
-        raw_answer = result.get("answer") or result.get("error", "No answer could be found.")
-        final_answer = clean_answer(raw_answer)
+        if result.get("answer"):
+            final_answer = clean_answer(result["answer"])
+        else:
+            final_answer = result.get("error", "No answer could be found.")
 
         # Show bot message immediately on opposite left side
         render_bot_message(final_answer)

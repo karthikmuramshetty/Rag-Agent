@@ -107,10 +107,15 @@ def run_agents(collection, embed_model, api_key, query):
     output["verification_notes"] = verification_agent(results)
 
     # Agent 3: Answer
-    answer = answer_agent(query, results, api_key)
+    answer_res = answer_agent(query, results, api_key)
+    if isinstance(answer_res, tuple):
+        answer, err_msg = answer_res
+    else:
+        answer, err_msg = answer_res, None
+
     if answer:
         output["answer"] = answer
     else:
-        output["error"] = "Gemini did not return an answer. Please check your API key and connection."
+        output["error"] = err_msg or "Gemini did not return an answer. Please check your API key and connection."
 
     return output
