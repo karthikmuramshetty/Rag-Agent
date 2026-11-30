@@ -1,0 +1,25 @@
+# Environment variables & API keys
+.env
+.env.local
+
+# Database & local storage
+chroma_db/
+
+# Python cache & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -1,0 +1,17 @@
+# Requirements for RAG Project
+#
+# Stage 1 (Chunking): Built-in Python standard libraries (json, os, sys)
+# Stage 2 (Embeddings): Local embedding model using sentence-transformers
+sentence-transformers>=2.2.0
+
+# Stage 3 (Vector Database): Local persistent vector store using ChromaDB
+chromadb>=1.0.0
+
+# Stage 8 (LLM Generation): Gemini API via official Google GenAI SDK
+google-genai>=1.0.0
+
+# Stage 8 (LLM Generation): Load API key from .env file
+python-dotenv>=1.0.0
+
+# UI (Streamlit web app)
+streamlit>=1.30.0
